@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <title>Send til</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!-- iOS bookmark / web app feel -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <style>
+    :root{
+      --bg:#111;
+      --panel:#1c1c1e;
+      --panel-2:#2c2c2e;
+      --text:#fff;
+      --muted:#aaa;
+      --blue:#4d82ff;
+      --avatar:#3a3a3c;
+      --radius:14px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:12px 16px;
+      font-size:18px;
+      background:var(--panel);
+    }
+    header a{ color:var(--blue); text-decoration:none; }
+
+    /* ---------- Main page (your original list) ---------- */
+    .search{
+      padding:12px 16px;
+      display:flex; gap:8px;
+    }
+    .search input{
+      flex:1; padding:10px 12px;
+      border-radius:10px; border:none; outline:none;
+      background:var(--panel-2); color:var(--text); font-size:16px;
+    }
+    .search button{
+      padding:10px 14px; border:none; border-radius:10px;
+      background:var(--blue); color:#fff; font-size:14px;
+    }
+    h2{ margin:12px 16px; font-size:14px; color:var(--muted); }
+
+    .contact-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(90px, 1fr));
+      gap:12px; padding:0 16px 16px;
+    }
+    .contact{ display:flex; flex-direction:column; align-items:center; text-align:center; font-size:13px; cursor:pointer; }
+    .avatar{
+      width:60px; height:60px; border-radius:50%;
+      background:var(--avatar);
+      display:flex; align-items:center; justify-content:center;
+      font-weight:700; margin-bottom:6px; font-size:18px; color:#fff; overflow:hidden;
+    }
+    .avatar img{ width:100%; height:100%; object-fit:cover; }
+
+    .file-input{ display:none; }
+
+    /* ---------- Profile page (choose amount) ---------- */
+    #profilePage{ display:none; text-align:center; }
+    #profilePage .big-avatar{
+      width:80px; height:80px; border-radius:50%;
+      background:var(--avatar); margin:30px auto 10px;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:22px; overflow:hidden;
+    }
+    #profilePage .big-avatar img{ width:100%; height:100%; object-fit:cover; }
+
+    #profileName{ font-size:18px; margin:6px 0; }
+    #phoneInput{
+      font-size:13px; color:var(--muted);
+      background:none; border:none; outline:none;
+      text-align:center; width:100%; margin-bottom:12px;
+    }
+    #amountInput{
+      font-size:44px; margin:16px 0 8px;
+      background:none; border:none; color:#fff;
+      text-align:center; width:100%; outline:none; font-weight:800;
+    }
+
+    .messageRow{
+      display:flex; align-items:center; gap:8px;
+      padding:0 16px; margin:16px 0 24px;
+    }
+    #messageInput{
+      flex:1; padding:12px 14px; border-radius:20px;
+      border:none; background:var(--panel-2); color:#fff; font-size:15px;
+    }
+    #nextBtn{
+      padding:12px 16px; border:none; border-radius:12px;
+      background:var(--blue); color:#fff; font-size:16px; white-space:nowrap;
+    }
+
+    /* ---------- Final SEND screen (matches your screenshot + slider) ---------- */
+    #sendPage{ display:none; text-align:center; min-height:100svh; }
+    #sendPage .big-avatar{
+      width:84px; height:84px; border-radius:50%;
+      background:var(--avatar); margin:22px auto 8px;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:24px; overflow:hidden;
+    }
+    #sendName{ font-size:18px; margin:6px 0; }
+    #sendPhone{ font-size:13px; color:var(--muted); margin:0 0 10px; }
+
+    #sendAmount{
+      font-size:48px; font-weight:800; margin:14px 0 10px;
+    }
+
+    .optionCard{
+      background:var(--panel); margin:12px 16px; border-radius:12px;
+      padding:14px; text-align:left; display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .optionTitle{ font-size:15px; }
+    .optionSub{ color:var(--muted); font-size:12px; margin-top:2px; }
+    .link{ color:var(--blue); text-decoration:none; font-size:15px; }
+
+    .chevron{ font-size:20px; opacity:.7; }
+
+    /* iOS style "slide to send" */
+    .slider{
+      width:88%; height:56px; margin:30px auto 28px;
+      background:var(--panel-2); border-radius:40px; position:relative;
+      overflow:hidden; user-select:none; touch-action:none;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+    }
+    .sliderText{
+      position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+      color:var(--muted); font-size:16px; pointer-events:none;
+    }
+    .sliderKnob{
+      position:absolute; top:3px; left:3px; width:50px; height:50px;
+      background:var(--blue); border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      color:#fff; font-size:20px; font-weight:700; cursor:pointer;
+      transition:left .18s ease;
+      box-shadow:0 6px 14px rgba(77,130,255,.35);
+    }
+    .hidden{ display:none !important; }
+
+    /* utility */
+    .center{ text-align:center; }
+  </style>
+</head>
+<body>
+  <!-- ========== MAIN PAGE (contacts) ========== -->
+  <div id="mainPage">
+    <header>
+      <a href="#">Luk</a>
+      <div>Send til</div>
+      <div style="width:40px"></div>
+    </header>
+
+    <div class="search">
+      <input type="text" id="nameInput" placeholder="Søg på navn eller nummer">
+      <button onclick="addContactFromSearch()">Tilføj</button>
+    </div>
+
+    <h2>Forslag</h2>
+    <div class="contact-grid" id="contactGrid"></div>
+  </div>
+
+  <!-- ========== PROFILE PAGE (choose amount) ========== -->
+  <div id="profilePage">
+    <header>
+      <a href="#" onclick="goBack()">&larr;</a>
+      <div>Send til</div>
+      <a href="#" onclick="goBack()">Annuller</a>
+    </header>
+
+    <div class="big-avatar" id="profileAvatar"></div>
+    <div id="profileName"></div>
+    <input id="phoneInput" type="text" placeholder="type random phone number here">
+
+    <input id="amountInput" type="text" value="0 kr.">
+
+    <div class="messageRow">
+      <input id="messageInput" type="text" placeholder="Skriv en besked...">
+      <button id="nextBtn">Næste</button>
+    </div>
+  </div>
+
+  <!-- ========== FINAL SEND PAGE (like your screenshot + slider) ========== -->
+  <div id="sendPage">
+    <header>
+      <a href="#" onclick="goBackToProfile()">&larr;</a>
+      <div>Send til</div>
+      <a href="#" onclick="goBack()">Annuller</a>
+    </header>
+
+    <div class="big-avatar" id="sendAvatar"></div>
+    <div id="sendName"></div>
+    <div id="sendPhone"></div>
+
+    <div id="sendAmount">0 kr.</div>
+
+    <div class="optionCard">
+      <div>
+        <div class="optionTitle"><span id="accNumber">Any random genereted 14 number</span></div>
+      </div>
+      <a href="#" class="link" onclick="regenAcc();return false;">Skift</a>
+    </div>
+
+    <div class="optionCard">
+      <div>
+        <div class="optionTitle">Send med gavepapir</div>
+        <div class="optionSub">Pris: 7 kr. (inkl. moms)</div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+
+    <!-- iOS style slider -->
+    <div class="slider" id="slider">
+      <div class="sliderText" id="sliderText">Skub for at sende</div>
+      <div class="sliderKnob" id="sliderKnob">➤</div>
+    </div>
+  </div>
+
+  <!-- file input (for optional avatar upload from your original) -->
+  <input type="file" id="fileInput" class="file-input" accept="image/*">
+
+  <script>
+    /* ===================== STATE ===================== */
+    let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+    let currentProfile = null;
+
+    function saveContacts(){ localStorage.setItem("contacts", JSON.stringify(contacts)); }
+
+    /* ===================== CONTACTS (unchanged behavior) ===================== */
+    function addContactFromSearch(){
+      const input = document.getElementById("nameInput");
+      const name = input.value.trim();
+      if(!name) return;
+
+      const useImage = confirm("Vil du uploade et profilbillede?");
+      if(useImage){
+        const fileInput = document.getElementById("fileInput");
+        fileInput.onchange = function(evt){
+          const file = evt.target.files[0];
+          if(file){
+            const reader = new FileReader();
+            reader.onload = e=>{
+              contacts.push({ name, image:e.target.result });
+              saveContacts(); renderContacts(); input.value = "";
+            };
+            reader.readAsDataURL(file);
+          }
+        };
+        fileInput.click();
+      }else{
+        const initials = name.split(" ").map(w=>w[0]?.toUpperCase()||"").join("").slice(0,2);
+        contacts.push({ name, initials });
+        saveContacts(); renderContacts(); input.value = "";
+      }
+    }
+
+    function renderContacts(){
+      const grid = document.getElementById("contactGrid");
+      grid.innerHTML = "";
+      contacts.forEach((c, i)=>{
+        const div = document.createElement("div");
+        div.className = "contact";
+        div.onclick = ()=>openProfile(i);
+        div.innerHTML = `
+          <div class="avatar" style="background:${c.image ? 'none' : 'var(--avatar)'}">
+            ${c.image ? `<img src="${c.image}" alt="pfp">` : (c.initials||"?")}
+          </div>
+          <div>${c.name}</div>`;
+        grid.appendChild(div);
+      });
+    }
+
+    /* ===================== NAVIGATION ===================== */
+    function openProfile(index){
+      currentProfile = contacts[index];
+      document.getElementById("mainPage").style.display = "none";
+      document.getElementById("profilePage").style.display = "block";
+
+      const avatar = document.getElementById("profileAvatar");
+      avatar.innerHTML = currentProfile.image ? `<img src="${currentProfile.image}" alt="pfp">` : (currentProfile.initials||"?");
+      document.getElementById("profileName").innerText = currentProfile.name;
+    }
+
+    function goBack(){
+      document.getElementById("mainPage").style.display = "block";
+      document.getElementById("profilePage").style.display = "none";
+      document.getElementById("sendPage").style.display = "none";
+    }
+
+    function goBackToProfile(){
+      document.getElementById("sendPage").style.display = "none";
+      document.getElementById("profilePage").style.display = "block";
+    }
+
+    /* ===================== AMOUNT: auto "kr." ===================== */
+    const amountInput = document.getElementById("amountInput");
+    function formatKrInput(el){
+      // keep only digits, then append " kr."
+      const digits = (el.value.match(/\d+/g)||[]).join("");
+      el.value = digits ? (digits + " kr.") : "";
+    }
+    amountInput.addEventListener("input", ()=>formatKrInput(amountInput));
+    amountInput.addEventListener("focus", function(){
+      if(this.value === "0 kr.") this.value = "";
+      // place cursor at end on iOS
+      setTimeout(()=>{ this.selectionStart = this.selectionEnd = this.value.length; },0);
+    });
+    amountInput.addEventListener("blur", function(){
+      if(!this.value.trim()) this.value = "0 kr.";
+    });
+
+    /* ===================== NEXT -> SEND SCREEN ===================== */
+    document.getElementById("nextBtn").addEventListener("click", ()=>{
+      // move to final screen, copy data
+      document.getElementById("profilePage").style.display = "none";
+      document.getElementById("sendPage").style.display = "block";
+
+      const sendAvatar = document.getElementById("sendAvatar");
+      sendAvatar.innerHTML = currentProfile?.image
+        ? `<img src="${currentProfile.image}" alt="pfp">`
+        : (currentProfile?.initials || "?");
+
+      document.getElementById("sendName").innerText  = currentProfile?.name || "";
+      document.getElementById("sendPhone").innerText = document.getElementById("phoneInput").value || "";
+      document.getElementById("sendAmount").innerText = amountInput.value || "0 kr.";
+
+      regenAcc(); // show a 14-digit number like in your photo
+      resetSlider();
+    });
+
+    /* ===================== RANDOM 14 DIGIT "ACCOUNT" ===================== */
+    function regenAcc(){
+      let s = "";
+      for(let i=0;i<14;i++) s += Math.floor(Math.random()*10);
+      document.getElementById("accNumber").innerText = s;
+    }
+
+    /* ===================== SLIDER (iOS-style) ===================== */
+    const slider     = document.getElementById("slider");
+    const knob       = document.getElementById("sliderKnob");
+    const sliderText = document.getElementById("sliderText");
+    let dragging = false, startX = 0, knobStart = 0;
+
+    function px(n){ return n + "px"; }
+    function maxLeft(){ return slider.clientWidth - knob.clientWidth - 6; }
+
+    function resetSlider(){
+      knob.style.left = "3px";
+      sliderText.classList.remove("hidden");
+    }
+
+    function completeSlide(){
+      sliderText.textContent = "Sender...";
+      sliderText.classList.remove("hidden");
+      // Simulate success
+      setTimeout(()=>{
+        sliderText.textContent = "✅ Betaling sendt";
+        // keep knob at end shortly, then reset
+        setTimeout(resetSlider, 1400);
+      }, 600);
+    }
+
+    function startDrag(e){
+      dragging = true;
+      startX = e.type.startsWith("touch") ? e.touches[0].clientX : e.clientX;
+      knobStart = parseFloat(knob.style.left)||3;
+      window.addEventListener("mousemove", onDrag);
+      window.addEventListener("mouseup", endDrag);
+      window.addEventListener("touchmove", onDrag, {passive:false});
+      window.addEventListener("touchend", endDrag);
+    }
+    function onDrag(e){
+      if(!dragging) return;
+      if(e.cancelable) e.preventDefault();
+      const clientX = e.type.startsWith("touch") ? e.touches[0].clientX : e.clientX;
+      let delta = clientX - startX;
+      let next = Math.min(Math.max(knobStart + delta, 3), maxLeft());
+      knob.style.left = px(next);
+
+      // hide hint text when knob passes 20px
+      if(next > 20) sliderText.classList.add("hidden");
+
+      // reached end?
+      if(next >= maxLeft() - 1){
+        dragging = false;
+        completeSlide();
+        detach();
+      }
+    }
+    function endDrag(){
+      if(!dragging){ detach(); return; }
+      dragging = false;
+      // snap back if not completed
+      knob.style.left = "3px";
+      sliderText.classList.remove("hidden");
+      detach();
+    }
+    function detach(){
+      window.removeEventListener("mousemove", onDrag);
+      window.removeEventListener("mouseup", endDrag);
+      window.removeEventListener("touchmove", onDrag);
+      window.removeEventListener("touchend", endDrag);
+    }
+
+    knob.addEventListener("mousedown", startDrag);
+    knob.addEventListener("touchstart", startDrag, {passive:true});
+
+    /* ===================== INIT ===================== */
+    renderContacts();
+  </script>
+</body>
+</html>
